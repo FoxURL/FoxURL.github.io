@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#0d1117">
+	<link rel="icon" type="image/png" href="/assets/logo/circular.png">
+	<title>Rate limited | FoxURL</title>
+	<style>
+		:root {
+			color-scheme: dark;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			color: #f0f6fc;
+			background: #0d1117;
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			display: grid;
+			min-height: 100vh;
+			margin: 0;
+			padding: 24px;
+			place-items: center;
+			background:
+				radial-gradient(ellipse at 50% 0, rgba(255, 122, 24, .16), transparent 55%),
+				#0d1117;
+		}
+
+		main {
+			width: min(100%, 560px);
+			padding: clamp(24px, 6vw, 44px);
+			border: 1px solid #30363d;
+			border-radius: 16px;
+			background: rgba(22, 27, 34, .94);
+			box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+		}
+
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 36px;
+			color: #f0f6fc;
+			font-weight: 700;
+			text-decoration: none;
+		}
+
+		.brand img { width: 34px; height: 34px; border-radius: 9px; }
+
+		.eyebrow {
+			margin: 0 0 12px;
+			color: #ff9a4d;
+			font-size: .78rem;
+			font-weight: 800;
+			letter-spacing: .14em;
+			text-transform: uppercase;
+		}
+
+		h1 {
+			margin: 0;
+			font-size: clamp(2rem, 8vw, 3rem);
+			letter-spacing: -.04em;
+		}
+
+		.message {
+			margin: 16px 0 26px;
+			color: #c9d1d9;
+			line-height: 1.65;
+			overflow-wrap: anywhere;
+		}
+
+		.countdown {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+			padding: 18px;
+			border: 1px solid #30363d;
+			border-radius: 10px;
+			background: #0d1117;
+		}
+
+		.countdown-mark {
+			display: grid;
+			width: 44px;
+			height: 44px;
+			flex: 0 0 auto;
+			place-items: center;
+			border-radius: 50%;
+			background: rgba(255, 122, 24, .14);
+			color: #ff9a4d;
+			font-size: 1.35rem;
+		}
+
+		.countdown-label { color: #8b949e; font-size: .9rem; }
+		#countdown-value { margin-top: 3px; font-size: 1.25rem; font-weight: 700; }
+
+		.destination {
+			margin: 20px 0 0;
+			color: #8b949e;
+			font-size: .85rem;
+			line-height: 1.5;
+			overflow-wrap: anywhere;
+		}
+
+		.destination a { color: #ffb16f; }
+
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+			margin-top: 28px;
+		}
+
+		.button {
+			display: inline-flex;
+			min-height: 44px;
+			align-items: center;
+			justify-content: center;
+			padding: 0 17px;
+			border: 1px solid #30363d;
+			border-radius: 7px;
+			background: #21262d;
+			color: #f0f6fc;
+			font: inherit;
+			font-weight: 600;
+			text-decoration: none;
+		}
+
+		.button.primary { border-color: #e85f16; background: #e85f16; }
+		.button:hover, .button:focus-visible { filter: brightness(1.12); }
+		.button:focus-visible, a:focus-visible { outline: 2px solid #ffb16f; outline-offset: 3px; }
+
+		#error-message {
+			margin: 18px 0 0;
+			color: #ff7b72;
+			line-height: 1.5;
+		}
+
+		[hidden] { display: none !important; }
+	</style>
+</head>
+<body>
+	<main>
+		<a class="brand" href="/" aria-label="FoxURL home">
+			<img src="/assets/logo/circular.png" alt="">
+			<span>FoxURL</span>
+		</a>
+		<p class="eyebrow">Please wait a moment</p>
+		<h1>You've been rate limited</h1>
+		<p class="message" id="reason">Too many requests were received. Please wait before trying again.</p>
+
+		<section class="countdown" aria-live="polite" aria-atomic="true">
+			<div class="countdown-mark" aria-hidden="true">⌛</div>
+			<div>
+				<div class="countdown-label" id="countdown-label">Redirecting in</div>
+				<div id="countdown-value">Checking redirect…</div>
+			</div>
+		</section>
+
+		<p class="destination" id="destination" hidden></p>
+		<p class="error-message" id="error-message" role="alert" hidden></p>
+		<div class="actions">
+			<a class="button primary" id="continue-link" href="/" hidden>Continue now</a>
+			<a class="button" href="/">Go to FoxURL</a>
+		</div>
+	</main>
+
+	<script>
+		(function () {
+			const params = new URLSearchParams(window.location.search);
+			const hasParameters = params.size > 0;
+			const reason = params.get('r');
+			const durationValue = hasParameters ? params.get('t') : '1';
+			const destinationValue = hasParameters ? params.get('red') : 'https://foxurl.github.io';
+			const reasonElement = document.getElementById('reason');
+			const countdownValue = document.getElementById('countdown-value');
+			const countdownLabel = document.getElementById('countdown-label');
+			const destinationElement = document.getElementById('destination');
+			const continueLink = document.getElementById('continue-link');
+			const errorMessage = document.getElementById('error-message');
+
+			if (reason && reason.trim()) {
+				reasonElement.textContent = reason.trim();
+			}
+
+			let destination;
+			if (destinationValue) {
+				try {
+					const candidate = destinationValue.trim();
+					const normalized = candidate.startsWith('/')
+						? candidate
+						: (/^[a-z][a-z\d+.-]*:/i.test(candidate) ? candidate : 'https://' + candidate);
+					const parsedDestination = new URL(normalized, window.location.origin);
+					if (parsedDestination.protocol !== 'http:' && parsedDestination.protocol !== 'https:') {
+						throw new Error('Only HTTP and HTTPS destinations are allowed.');
+					}
+					destination = parsedDestination;
+
+					const destinationLink = document.createElement('a');
+					destinationLink.href = destination.href;
+					destinationLink.textContent = destination.href;
+					destinationLink.rel = 'noopener noreferrer';
+					destinationElement.append('Destination: ', destinationLink);
+					destinationElement.hidden = false;
+					continueLink.href = destination.href;
+					continueLink.hidden = false;
+				} catch (error) {
+					errorMessage.textContent = 'The redirect destination is invalid. You can return to FoxURL instead.';
+					errorMessage.hidden = false;
+				}
+			}
+
+			const requestedDuration = Number(durationValue);
+			const validDuration = durationValue !== null
+				&& durationValue.trim() !== ''
+				&& Number.isFinite(requestedDuration)
+				&& requestedDuration >= 0;
+
+			if (!destination || !validDuration) {
+				countdownLabel.textContent = 'Automatic redirect unavailable';
+				countdownValue.textContent = !destination
+					? 'No valid destination was provided.'
+					: 'The wait time is invalid.';
+				if (destination && !validDuration) {
+					errorMessage.textContent = 'The wait time is missing or invalid. You can continue to the destination manually.';
+					errorMessage.hidden = false;
+				}
+				return;
+			}
+
+			const duration = Math.max(requestedDuration, 1);
+			const expiresAt = Date.now() + duration * 1000;
+			if (!Number.isFinite(expiresAt)) {
+				countdownLabel.textContent = 'Automatic redirect unavailable';
+				countdownValue.textContent = 'The wait time is too large.';
+				return;
+			}
+			function updateCountdown() {
+				const remaining = Math.max(0, (expiresAt - Date.now()) / 1000);
+				const seconds = Math.ceil(remaining);
+				countdownValue.textContent = seconds + (seconds === 1 ? ' second' : ' seconds');
+
+				if (remaining <= 0) {
+					countdownLabel.textContent = 'Redirecting now';
+					window.location.replace(destination.href);
+					return;
+				}
+
+				window.setTimeout(updateCountdown, Math.min(250, remaining * 1000));
+			}
+
+			updateCountdown();
+		}());
+	</script>
+</body>
+</html>
