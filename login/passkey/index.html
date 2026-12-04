@@ -172,6 +172,7 @@
         }
     </style>
     <link rel="stylesheet" href="../auth.css">
+<script src="/main.js" defer></script>
 </head>
 <body>
 
@@ -195,6 +196,7 @@
         </div>
     </div>
 
+    <script src="/login/rate-limit.js"></script>
     <script>
         // Dedicated Passkey Apps Script Endpoint
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzveongEIbG4QOrrZvR8XE6YmiGJqhAKQbvTXjRmCKeSWDNdlCTf7URC-yrtpYfmq8pXA/exec";
@@ -211,6 +213,14 @@
             const alertBox = document.getElementById('passkey-alert');
             const authBtn = document.getElementById('auth-btn');
             alertBox.style.display = 'none';
+
+            try {
+                if (!window.FoxURLRateLimit.attempt('provider-sign-in')) return;
+            } catch (error) {
+                showcaseAlert(error.message || 'Sign-in could not be started. Please enable browser storage and try again.', 'error');
+                return;
+            }
+
             authBtn.disabled = true;
             authBtn.textContent = 'Verifying Passkey...';
 

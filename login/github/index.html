@@ -105,6 +105,7 @@
 		}
 	</style>
 	<link rel="stylesheet" href="../auth.css">
+<script src="/main.js" defer></script>
 </head>
 <body>
 	<main class="auth-container">
@@ -127,6 +128,7 @@
 		<div class="back-link"><a href="/login/">Back to sign in options</a></div>
 	</main>
 
+	<script src="/login/rate-limit.js"></script>
 	<script>
 		// Set these after deploying github-oauth.gs as a Google Apps Script web app.
 		const GITHUB_CLIENT_ID = 'Ov23liJbiYCsRKGfhje3';
@@ -150,6 +152,16 @@
 
 		const githubButton = document.getElementById('github-button');
 		githubButton.href = `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(GITHUB_CLIENT_ID)}&redirect_uri=${encodeURIComponent(GITHUB_CALLBACK_URL)}&scope=read:user%20user:email`;
+		githubButton.addEventListener('click', event => {
+			try {
+				if (!window.FoxURLRateLimit.attempt('provider-sign-in')) {
+					event.preventDefault();
+				}
+			} catch (error) {
+				event.preventDefault();
+				statusText.textContent = error.message || 'Sign-in could not be started. Please enable browser storage and try again.';
+			}
+		});
 	</script>
 </body>
 </html>

@@ -404,6 +404,7 @@
         }
     </style>
     <link rel="stylesheet" href="../auth.css">
+<script src="/main.js" defer></script>
 </head>
 <body>
 
@@ -461,6 +462,7 @@
         <a class="back-link" href="/login/">← Back to sign-in options</a>
     </div>
 
+    <script src="/login/rate-limit.js"></script>
     <script>
         // Latest Google Apps Script Web App Deployment URL
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwQ6IZPgWFkQO5pJzAYzPHvkoi4fgwnt7rwdj5C5YPw9cQWiCw5y94EpLhj6dAAPY_c/exec";
@@ -548,6 +550,14 @@
             const sendBtn = document.getElementById('send-btn');
             const alertBox = document.getElementById('email-alert');
 
+            try {
+                if (!window.FoxURLRateLimit.attempt('email-code-send', 15000)) return;
+            } catch (error) {
+                alertBox.textContent = error.message || 'Sign-in could not be started. Please enable browser storage and try again.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
             userEmail = emailInput.value.trim();
             sendBtn.disabled = true;
             sendBtn.textContent = 'Sending code...';
@@ -581,6 +591,14 @@
 
             if (codeValue.length !== 6) {
                 alertBox.textContent = 'Please enter all 6 digits.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            try {
+                if (!window.FoxURLRateLimit.attempt('email-code-verify')) return;
+            } catch (error) {
+                alertBox.textContent = error.message || 'Sign-in could not be started. Please enable browser storage and try again.';
                 alertBox.style.display = 'block';
                 return;
             }

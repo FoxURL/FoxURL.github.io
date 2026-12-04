@@ -302,6 +302,7 @@
         }
     </style>
     <link rel="stylesheet" href="auth.css">
+<script src="/main.js" defer></script>
 </head>
 <body>
 
@@ -355,6 +356,7 @@
         </div>
     </main>
 
+    <script src="/login/rate-limit.js"></script>
     <script>
         const GITLAB_CLIENT_ID = 'ea4bf4cdde465ea822b559de41f7681529229241df142070aef4e5cc128504fc';
         const GITLAB_AUTHORIZATION_ENDPOINT = 'https://gitlab.com/oauth/authorize';
@@ -381,6 +383,7 @@
             if (gitLabSignInButton.disabled) return;
             gitLabSignInButton.disabled = true;
             try {
+                if (!window.FoxURLRateLimit.attempt('provider-sign-in')) return;
                 if (!window.crypto || !window.crypto.subtle) {
                     throw new Error('This browser does not support secure GitLab sign-in.');
                 }
@@ -531,6 +534,13 @@
         function handleGoogleSignIn(response) {
             const alertBox = document.getElementById('hub-alert');
             alertBox.style.display = 'none';
+
+            try {
+                if (!window.FoxURLRateLimit.attempt('provider-sign-in')) return;
+            } catch (error) {
+                showHubAlert(error.message || 'Sign-in could not be started. Please enable browser storage and try again.');
+                return;
+            }
 
             const payload = parseJwt(response.credential);
             saveVerifiedEmail(payload.email);

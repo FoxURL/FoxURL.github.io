@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FoxURL Account Recovery</title>
     <link rel="stylesheet" href="../login/auth.css">
+<script src="/main.js" defer></script>
 </head>
 <body class="recovery-page">
     <main class="auth-container recovery-container">
@@ -98,6 +99,7 @@
         title="Recovery request submission response"
         hidden></iframe>
 
+    <script src="/login/rate-limit.js"></script>
     <script>
         const recoveryForm = document.getElementById('recovery-form');
         const recoveryFrame = document.querySelector('iframe[name="recovery-submission-frame"]');
@@ -106,7 +108,18 @@
         let submissionPending = false;
         let submissionTimeout;
 
-        recoveryForm.addEventListener('submit', () => {
+        recoveryForm.addEventListener('submit', event => {
+            try {
+                if (!window.FoxURLRateLimit.attempt('recovery-request', 15000)) {
+                    event.preventDefault();
+                    return;
+                }
+            } catch (error) {
+                event.preventDefault();
+                recoveryStatus.textContent = error.message || 'Your request could not be sent. Please enable browser storage and try again.';
+                return;
+            }
+
             submissionPending = true;
             recoverySubmitButton.disabled = true;
             recoveryStatus.textContent = 'Sending your request to Google Forms...';
