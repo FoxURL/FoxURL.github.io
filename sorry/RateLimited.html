@@ -48,23 +48,8 @@
 
 		.brand img { width: 34px; height: 34px; border-radius: 9px; }
 
-		.eyebrow {
-			margin: 0 0 12px;
-			color: #ff9a4d;
-			font-size: .78rem;
-			font-weight: 800;
-			letter-spacing: .14em;
-			text-transform: uppercase;
-		}
-
-		h1 {
-			margin: 0;
-			font-size: clamp(2rem, 8vw, 3rem);
-			letter-spacing: -.04em;
-		}
-
 		.message {
-			margin: 16px 0 26px;
+			margin: 0 0 26px;
 			color: #c9d1d9;
 			line-height: 1.65;
 			overflow-wrap: anywhere;
@@ -95,42 +80,6 @@
 		.countdown-label { color: #8b949e; font-size: .9rem; }
 		#countdown-value { margin-top: 3px; font-size: 1.25rem; font-weight: 700; }
 
-		.destination {
-			margin: 20px 0 0;
-			color: #8b949e;
-			font-size: .85rem;
-			line-height: 1.5;
-			overflow-wrap: anywhere;
-		}
-
-		.destination a { color: #ffb16f; }
-
-		.actions {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 12px;
-			margin-top: 28px;
-		}
-
-		.button {
-			display: inline-flex;
-			min-height: 44px;
-			align-items: center;
-			justify-content: center;
-			padding: 0 17px;
-			border: 1px solid #30363d;
-			border-radius: 7px;
-			background: #21262d;
-			color: #f0f6fc;
-			font: inherit;
-			font-weight: 600;
-			text-decoration: none;
-		}
-
-		.button.primary { border-color: #e85f16; background: #e85f16; }
-		.button:hover, .button:focus-visible { filter: brightness(1.12); }
-		.button:focus-visible, a:focus-visible { outline: 2px solid #ffb16f; outline-offset: 3px; }
-
 		#error-message {
 			margin: 18px 0 0;
 			color: #ff7b72;
@@ -146,8 +95,6 @@
 			<img src="/assets/logo/circular.png" alt="">
 			<span>FoxURL</span>
 		</a>
-		<p class="eyebrow">Please wait a moment</p>
-		<h1>You've been rate limited</h1>
 		<p class="message" id="reason">Too many requests were received. Please wait before trying again.</p>
 
 		<section class="countdown" aria-live="polite" aria-atomic="true">
@@ -158,12 +105,7 @@
 			</div>
 		</section>
 
-		<p class="destination" id="destination" hidden></p>
 		<p class="error-message" id="error-message" role="alert" hidden></p>
-		<div class="actions">
-			<a class="button primary" id="continue-link" href="/" hidden>Continue now</a>
-			<a class="button" href="/">Go to FoxURL</a>
-		</div>
 	</main>
 
 	<script>
@@ -176,8 +118,6 @@
 			const reasonElement = document.getElementById('reason');
 			const countdownValue = document.getElementById('countdown-value');
 			const countdownLabel = document.getElementById('countdown-label');
-			const destinationElement = document.getElementById('destination');
-			const continueLink = document.getElementById('continue-link');
 			const errorMessage = document.getElementById('error-message');
 
 			if (reason && reason.trim()) {
@@ -196,17 +136,8 @@
 						throw new Error('Only HTTP and HTTPS destinations are allowed.');
 					}
 					destination = parsedDestination;
-
-					const destinationLink = document.createElement('a');
-					destinationLink.href = destination.href;
-					destinationLink.textContent = destination.href;
-					destinationLink.rel = 'noopener noreferrer';
-					destinationElement.append('Destination: ', destinationLink);
-					destinationElement.hidden = false;
-					continueLink.href = destination.href;
-					continueLink.hidden = false;
 				} catch (error) {
-					errorMessage.textContent = 'The redirect destination is invalid. You can return to FoxURL instead.';
+					errorMessage.textContent = 'The redirect destination is invalid.';
 					errorMessage.hidden = false;
 				}
 			}
@@ -223,7 +154,7 @@
 					? 'No valid destination was provided.'
 					: 'The wait time is invalid.';
 				if (destination && !validDuration) {
-					errorMessage.textContent = 'The wait time is missing or invalid. You can continue to the destination manually.';
+					errorMessage.textContent = 'The wait time is missing or invalid.';
 					errorMessage.hidden = false;
 				}
 				return;
