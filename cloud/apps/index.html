@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8fafd">
+    <link rel="icon" type="image/png" href="/assets/logo/circular.png">
+    <title>FoxURL Apps</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <a class="brand" href="/cloud/" aria-label="FoxURL account"><img src="/assets/logo/circular.png" alt=""><span>FoxURL</span></a>
+            <nav class="top-actions" aria-label="App navigation">
+                <a class="top-link" href="/cloud/">Account</a>
+                <a class="top-link" href="/">Home</a>
+                <button type="button" class="top-link theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-pressed="false">Dark mode</button>
+                <button type="button" class="top-link signout-btn" onclick="signOutUser()">Sign Out</button>
+            </nav>
+        </header>
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <div class="hero-copy">
+                    <p class="eyebrow">FoxURL apps</p>
+                    <h1 id="page-title">Everything you need, in one place.</h1>
+                    <p>Explore tools connected to your FoxURL account.</p>
+                </div>
+            </section>
+            <section class="panel apps-panel app-directory" aria-label="Available apps">
+                <div class="apps-heading">
+                    <div><p class="eyebrow">Your tools</p><h2>Apps</h2></div>
+                </div>
+                <div class="app-grid">
+                    <a class="app-card" href="/cloud/apps/mydata/">
+                        <span class="app-icon mydata-icon" aria-hidden="true">盾</span>
+                        <span class="app-card-copy"><strong>My Data</strong><small>Check your email against public data breaches.</small></span>
+                        <span class="app-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a class="app-card" href="/cloud/apps/weather/">
+                        <span class="app-icon weather-icon-card" aria-hidden="true">☀</span>
+                        <span class="app-card-copy"><strong>Weather</strong><small>Local conditions, alerts, and forecasts.</small></span>
+                        <span class="app-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../script.js"></script>
+</body>
+</html>

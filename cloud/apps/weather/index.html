@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8fafd">
+    <link rel="icon" type="image/png" href="/assets/logo/circular.png">
+    <title>Weather - FoxURL</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <a class="brand" href="/cloud/" aria-label="FoxURL account"><img src="/assets/logo/circular.png" alt=""><span>FoxURL</span></a>
+            <nav class="top-actions" aria-label="App navigation">
+                <a class="top-link" href="/cloud/apps/">All apps</a>
+                <a class="top-link" href="/cloud/">Account</a>
+                <button type="button" class="top-link theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-pressed="false">Dark mode</button>
+                <button type="button" class="top-link signout-btn" onclick="signOutUser()">Sign Out</button>
+            </nav>
+        </header>
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <div class="hero-copy">
+                    <p class="eyebrow">FoxURL app</p>
+                    <h1 id="page-title">Weather near you</h1>
+                    <p>Local conditions, official alerts, and forecasts for the week ahead.</p>
+                </div>
+            </section>
+            <section class="panel full-width app-page-panel">
+                <div class="weather-heading">
+                    <div>
+                        <p class="eyebrow">Local conditions</p>
+                        <h2>Current weather</h2>
+                    </div>
+                    <div class="weather-actions"><span class="weather-source">Approximate IP location · Open-Meteo</span><button type="button" class="icon-action" id="refresh-weather-btn" title="Refresh weather">Refresh</button></div>
+                </div>
+                <div id="weather-widget" class="weather-widget" aria-live="polite"><div class="empty">Loading local weather...</div></div>
+                <div id="official-alerts" class="official-alerts" aria-live="polite"><div class="empty">Checking official weather alerts...</div></div>
+                <div id="weather-alert" class="weather-alert" aria-live="polite"></div>
+                <div class="forecast-heading"><h3>Next 12 hours</h3><span>Hourly forecast</span></div>
+                <div id="hourly-forecast" class="hourly-forecast"><div class="empty">Loading hourly forecast...</div></div>
+                <div class="forecast-heading"><h3>Next 7 days</h3><span>Local forecast</span></div>
+                <div id="weather-forecast" class="weather-forecast"><div class="empty">Loading forecast...</div></div>
+                <div id="weather-chart" class="weather-chart" aria-label="Seven day high temperature chart"></div>
+                <p class="weather-disclaimer">Location is approximate. Cyclone signal is a simple indicator, not a forecast probability or official warning. The cyclone comparisons are just for fun, not real odds. <span id="weather-updated"></span></p>
+            </section>
+        </main>
+    </div>
+    <script src="../../script.js"></script>
+</body>
+</html>

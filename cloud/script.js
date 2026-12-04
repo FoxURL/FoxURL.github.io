@@ -1,13 +1,17 @@
 // Sidebar tab switching logic
-function switchTab(tabName) {
+function switchTab(tabName, clickEvent) {
     document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+    });
     
     const targetPane = document.getElementById('tab-' + tabName);
     if (targetPane) targetPane.classList.add('active');
     
-    if (event && event.currentTarget) {
-        event.currentTarget.classList.add('active');
+    if (clickEvent && clickEvent.currentTarget) {
+        clickEvent.currentTarget.classList.add('active');
+        clickEvent.currentTarget.setAttribute('aria-selected', 'true');
     }
 
     if (tabName === 'communications') loadCommunications();
@@ -299,7 +303,9 @@ if (deviceEl) {
     deviceEl.textContent = /Android/i.test(userAgent) ? 'Android device' : /iPhone|iPad|iPod/i.test(userAgent) ? 'Apple device' : /Windows/i.test(userAgent) ? 'Windows device' : /Macintosh/i.test(userAgent) ? 'Mac device' : 'Desktop browser';
 }
 
-const ipLookupPromise = fetch('https://api.ipify.org?format=json')
+const needsSessionDetails = Boolean(document.getElementById('session-ip') || document.getElementById('session-location'));
+const needsWeatherLocation = Boolean(document.getElementById('weather-widget'));
+const ipLookupPromise = needsSessionDetails ? fetch('https://api.ipify.org?format=json')
     .then(response => {
         if (!response.ok) throw new Error(`IP lookup returned HTTP ${response.status}.`);
         return response.json();
@@ -315,9 +321,9 @@ const ipLookupPromise = fetch('https://api.ipify.org?format=json')
         const ipEl = document.getElementById('session-ip');
         if (ipEl) ipEl.textContent = 'Not available'; 
         return null;
-    });
+    }) : Promise.resolve(null);
     
-const locationLookupPromise = fetch('https://ipapi.co/json/')
+const locationLookupPromise = needsSessionDetails || needsWeatherLocation ? fetch('https://ipapi.co/json/')
     .then(response => {
         if (!response.ok) throw new Error(`Approximate location lookup returned HTTP ${response.status}.`);
         return response.json();
@@ -338,7 +344,7 @@ const locationLookupPromise = fetch('https://ipapi.co/json/')
         const weatherWidget = document.getElementById('weather-widget');
         if (weatherWidget) weatherWidget.innerHTML = '<div class="empty">Weather location could not be determined.</div>';
         return null;
-    });
+    }) : Promise.resolve(null);
 
 function weatherDescription(code) {
     const descriptions = {
@@ -901,18 +907,21 @@ async function checkEmailBreaches(userEmail) {
     }
 }
 
-// Explicit event listener binding for the custom search button
 const searchBtn = document.getElementById('search-email-btn');
-if (searchBtn) {
-    searchBtn.addEventListener('click', function() {
-        const customInputEl = document.getElementById('custom-search-input');
-        const customInput = customInputEl ? customInputEl.value.trim() : '';
-        if (!customInput) {
-            alert('Please enter a valid email address to search.');
-            return;
-        }
-        checkEmailBreaches(customInput);
+const searchForm = document.getElementById('mydata-search-form');
+function searchCustomEmail() {
+    const customInputEl = document.getElementById('custom-search-input');
+    const customInput = customInputEl ? customInputEl.value.trim() : '';
+    if (!customInput) return;
+    checkEmailBreaches(customInput);
+}
+if (searchForm) {
+    searchForm.addEventListener('submit', event => {
+        event.preventDefault();
+        searchCustomEmail();
     });
+} else if (searchBtn) {
+    searchBtn.addEventListener('click', searchCustomEmail);
 }
 
 // Initial check runs automatically using the logged-in session email (if available)

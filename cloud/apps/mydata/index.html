@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8fafd">
+    <link rel="icon" type="image/png" href="/assets/logo/circular.png">
+    <title>My Data - FoxURL</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <a class="brand" href="/cloud/" aria-label="FoxURL account"><img src="/assets/logo/circular.png" alt=""><span>FoxURL</span></a>
+            <nav class="top-actions" aria-label="App navigation">
+                <a class="top-link" href="/cloud/apps/">All apps</a>
+                <a class="top-link" href="/cloud/">Account</a>
+                <button type="button" class="top-link theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-pressed="false">Dark mode</button>
+                <button type="button" class="top-link signout-btn" onclick="signOutUser()">Sign Out</button>
+            </nav>
+        </header>
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <div class="hero-copy">
+                    <p class="eyebrow">FoxURL app</p>
+                    <h1 id="page-title">My Data</h1>
+                    <p>See whether your email appears in known public data breaches and find practical steps to secure your accounts.</p>
+                </div>
+            </section>
+            <section class="panel full-width app-page-panel">
+                <p class="session-note">Check the email connected to your FoxURL account, or search another address. Searches use the public XposedOrNot breach-check service.</p>
+                <form class="search-box-group" id="mydata-search-form">
+                    <label class="sr-only" for="custom-search-input">Email address to check</label>
+                    <input type="email" id="custom-search-input" class="search-input" placeholder="Enter an email address" autocomplete="email" required>
+                    <button type="submit" class="search-btn" id="search-email-btn">Check email</button>
+                </form>
+                <div id="breach-container" aria-live="polite">
+                    <div class="empty" id="breach-loading">Checking the email on your account...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../../script.js"></script>
+</body>
+</html>

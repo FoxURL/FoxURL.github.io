@@ -13,6 +13,7 @@
         <header class="topbar">
             <a class="brand" href="/" aria-label="FoxURL home"><img src="/assets/logo/circular.png" alt=""><span>FoxURL</span></a>
             <nav class="top-actions" aria-label="Account navigation">
+                <a class="top-link" href="/cloud/apps/">Apps</a>
                 <a class="top-link" href="/cloud/products/">Products</a>
                 <a class="top-link" href="/">Home</a>
                 <button type="button" class="top-link notification-button" id="notification-toggle" onclick="toggleNotifications()" aria-expanded="false" aria-controls="notification-center" title="Open notifications">Notifications <span id="notification-count" class="notification-count">0</span></button>
@@ -28,9 +29,9 @@
         <main>
             <section class="hero" aria-labelledby="page-title">
                 <div class="hero-copy">
-                    <p class="eyebrow">FoxURL account</p>
-                    <h1 id="page-title">Account Dashboard</h1>
-                    <p>Manage your identity, secure authentication methods, and threat protection settings.</p>
+                    <p class="eyebrow">Your account</p>
+                    <h1 id="page-title">Welcome to your FoxURL Account</h1>
+                    <p>Manage your profile, security, and the FoxURL apps you use — all in one place.</p>
                 </div>
                 <div class="profile-chip">
                     <div class="avatar" id="avatar">F</div>
@@ -41,21 +42,15 @@
                 </div>
             </section>
 
-            <!-- Main Layout with Sidebar Tabs and Content Panels -->
             <div class="dashboard-layout">
-                <!-- Sidebar Navigation -->
-                <nav class="account-sidebar" role="tablist">
-                    <button type="button" class="tab-btn active" onclick="switchTab('home')" role="tab">Home</button>
-                    <button type="button" class="tab-btn" onclick="switchTab('security')" role="tab">Security & Sign-In</button>
-                    <button type="button" class="tab-btn" onclick="switchTab('privacy')" role="tab">FoxURL My Data</button>
-                    <button type="button" class="tab-btn" onclick="switchTab('connection')" role="tab">Connection</button>
-                    <button type="button" class="tab-btn" onclick="switchTab('weather')" role="tab">Weather</button>
-                    <button type="button" class="tab-btn" onclick="switchTab('communications')" role="tab">Communications</button>
+                <nav class="account-sidebar" role="tablist" aria-label="Account settings">
+                    <button type="button" class="tab-btn active" onclick="switchTab('home', event)" role="tab" aria-selected="true">Overview</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('security', event)" role="tab" aria-selected="false">Security</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('connection', event)" role="tab" aria-selected="false">Connection</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('communications', event)" role="tab" aria-selected="false">Communications</button>
                 </nav>
 
-                <!-- Dynamic Tab Content Container -->
                 <div class="tab-content-container">
-                    <!-- TAB 1: HOME -->
                     <div id="tab-home" class="tab-pane active" role="tabpanel">
                         <div class="dashboard-grid">
                             <section class="panel">
@@ -71,9 +66,29 @@
                                 <div class="account-row"><span class="row-label">Encryption</span><span class="row-value">TLS Secure</span></div>
                             </section>
                         </div>
+                        <section class="panel apps-panel">
+                            <div class="apps-heading">
+                                <div>
+                                    <p class="eyebrow">Made for you</p>
+                                    <h2>Your apps</h2>
+                                </div>
+                                <a class="text-link" href="/cloud/apps/">View all apps</a>
+                            </div>
+                            <div class="app-grid">
+                                <a class="app-card" href="/cloud/apps/mydata/">
+                                    <span class="app-icon mydata-icon" aria-hidden="true">盾</span>
+                                    <span class="app-card-copy"><strong>My Data</strong><small>Check your email against public data breaches.</small></span>
+                                    <span class="app-arrow" aria-hidden="true">↗</span>
+                                </a>
+                                <a class="app-card" href="/cloud/apps/weather/">
+                                    <span class="app-icon weather-icon-card" aria-hidden="true">☀</span>
+                                    <span class="app-card-copy"><strong>Weather</strong><small>Local conditions, alerts, and forecasts.</small></span>
+                                    <span class="app-arrow" aria-hidden="true">↗</span>
+                                </a>
+                            </div>
+                        </section>
                     </div>
 
-                    <!-- TAB 2: SECURITY & SIGN-IN -->
                     <div id="tab-security" class="tab-pane" role="tabpanel">
                         <div class="dashboard-grid">
                             <section class="panel">
@@ -102,7 +117,6 @@
                         </div>
                     </div>
 
-                    <!-- TAB: COMMUNICATIONS -->
                     <div id="tab-communications" class="tab-pane" role="tabpanel">
                         <section class="panel full-width">
                             <div class="communications-heading">
@@ -118,49 +132,6 @@
                         </section>
                     </div>
 
-                    <!-- TAB 3: FOXURL MY DATA (BREACH MONITOR) -->
-                    <div id="tab-privacy" class="tab-pane" role="tabpanel">
-                        <section class="panel full-width">
-                            <h2>FoxURL My Data & Breach Monitor</h2>
-                            <p class="session-note">Automatically scans public threat intelligence feeds to check for corporate data leaks. Audit your session email or search another address below.</p>
-                            
-                            <!-- Search Another Email Box -->
-                            <div class="search-box-group">
-                                <input type="email" id="custom-search-input" class="search-input" placeholder="Enter another email address to audit...">
-                                <button type="button" class="search-btn" id="search-email-btn">Search Email</button>
-                            </div>
-
-                            <div id="breach-container">
-                                <div class="empty" id="breach-loading">Checking threat intelligence feeds...</div>
-                            </div>
-                        </section>
-                    </div>
-
-                    <!-- TAB 4: WEATHER -->
-                    <div id="tab-weather" class="tab-pane" role="tabpanel">
-                        <section class="panel full-width">
-                            <div class="weather-heading">
-                                <div>
-                                    <p class="eyebrow">Local conditions</p>
-                                    <h2>Weather near you</h2>
-                                </div>
-                                <div class="weather-actions"><span class="weather-source">IP location + Open-Meteo</span><button type="button" class="icon-action" id="refresh-weather-btn" title="Refresh weather">Refresh</button></div>
-                            </div>
-                            <div id="weather-widget" class="weather-widget" aria-live="polite">
-                                <div class="empty">Loading local weather...</div>
-                            </div>
-                            <div id="official-alerts" class="official-alerts" aria-live="polite"><div class="empty">Checking official weather alerts...</div></div>
-                            <div id="weather-alert" class="weather-alert" aria-live="polite"></div>
-                            <div class="forecast-heading"><h3>Next 12 hours</h3><span>Hourly forecast</span></div>
-                            <div id="hourly-forecast" class="hourly-forecast"><div class="empty">Loading hourly forecast...</div></div>
-                            <div class="forecast-heading"><h3>Next 7 days</h3><span>Local forecast</span></div>
-                            <div id="weather-forecast" class="weather-forecast"><div class="empty">Loading forecast...</div></div>
-                            <div id="weather-chart" class="weather-chart" aria-label="Seven day high temperature chart"></div>
-                            <p class="weather-disclaimer">Location is approximate. Cyclone signal is a simple indicator, not a forecast probability or official warning. The cyclone comparisons are just for fun, not real odds. <span id="weather-updated"></span></p>
-                        </section>
-                    </div>
-
-                    <!-- TAB 5: CONNECTION (INTERNET SPEED TEST) -->
                     <div id="tab-connection" class="tab-pane" role="tabpanel">
                         <section class="panel full-width">
                             <h2>Internet Speed Test</h2>
