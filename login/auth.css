@@ -254,6 +254,10 @@ body.recovery-page .auth-container {
     color: #fc6d26;
 }
 
+.provider-icon-dropbox {
+    color: #0061ff;
+}
+
 .provider-label {
     flex: 1;
 }

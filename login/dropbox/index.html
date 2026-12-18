@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In with Dropbox - FoxURL</title>
+    <link rel="stylesheet" href="../auth.css">
+    <script src="/main.js" defer></script>
+</head>
+<body>
+    <main class="auth-container">
+        <a class="brand-mark" href="/" aria-label="FoxURL home">
+            <img src="../../assets/logo/logo.png" alt="FoxURL">
+        </a>
+        <div class="provider-mark provider-mark-dropbox" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="m7.1 2.4 4.9 3.1-4.9 3.1-4.9-3.1 4.9-3.1Zm9.8 0 4.9 3.1-4.9 3.1L12 5.5l4.9-3.1ZM2.2 11.7l4.9-3.1 4.9 3.1-4.9 3.1-4.9-3.1Zm14.7-3.1 4.9 3.1-4.9 3.1-4.9-3.1 4.9-3.1ZM7.1 16.4l4.9-3.1 4.9 3.1-4.9 3.1-4.9-3.1Z"/></svg>
+        </div>
+        <p class="eyebrow">Secure account access</p>
+        <h1>Sign in to FoxURL</h1>
+        <p class="subtitle">Verifying your Dropbox account…</p>
+        <div id="dropbox-alert" class="alert alert-error" role="status" aria-live="polite" hidden></div>
+        <div class="back-link"><a href="/login/">Back to sign in options</a></div>
+    </main>
+
+    <script src="/login/rate-limit.js"></script>
+    <script>
+        const DROPBOX_APP_KEY = '7vwvc01e23t84oz';
+        const DROPBOX_TOKEN_ENDPOINT = 'https://api.dropboxapi.com/oauth2/token';
+        const DROPBOX_JWKS_ENDPOINT = 'https://www.dropbox.com/.well-known/jwks';
+        const DROPBOX_STATE_KEY = 'foxurl.dropbox.oauth.state';
+        const DROPBOX_VERIFIER_KEY = 'foxurl.dropbox.oauth.verifier';
+        const DROPBOX_NONCE_KEY = 'foxurl.dropbox.oauth.nonce';
+        const dropboxAlert = document.getElementById('dropbox-alert');
+        const callbackParams = new URLSearchParams(window.location.search);
+        const authorizationCode = callbackParams.get('code');
+        const returnedState = callbackParams.get('state');
+        const oauthError = callbackParams.get('error');
+        const oauthErrorDescription = callbackParams.get('error_description');
+
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        completeDropboxSignIn();
+
+        async function completeDropboxSignIn() {
+            try {
+                let expectedState;
+                let verifier;
+                let expectedNonce;
+                try {
+                    expectedState = sessionStorage.getItem(DROPBOX_STATE_KEY);
+                    verifier = sessionStorage.getItem(DROPBOX_VERIFIER_KEY);
+                    expectedNonce = sessionStorage.getItem(DROPBOX_NONCE_KEY);
+                    sessionStorage.removeItem(DROPBOX_STATE_KEY);
+                    sessionStorage.removeItem(DROPBOX_VERIFIER_KEY);
+                    sessionStorage.removeItem(DROPBOX_NONCE_KEY);
+                } catch (error) {
+                    throw new Error('Dropbox sign-in could not access its security data. Please enable session storage and try again.');
+                }
+
+                if (!returnedState || !expectedState || returnedState !== expectedState) {
+                    throw new Error('Dropbox sign-in could not be verified. Please try again.');
+                }
+                if (oauthError) {
+                    throw new Error(oauthError === 'access_denied'
+                        ? 'Dropbox sign-in was cancelled.'
+                        : `Dropbox sign-in failed: ${oauthErrorDescription || oauthError}`);
+                }
+                if (!authorizationCode || !verifier || !expectedNonce) {
+                    throw new Error('Dropbox sign-in could not be completed. Please try again.');
+                }
+
+                const tokenResponse = await fetch(DROPBOX_TOKEN_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        client_id: DROPBOX_APP_KEY,
+                        code: authorizationCode,
+                        code_verifier: verifier,
+                        grant_type: 'authorization_code',
+                        redirect_uri: window.location.origin + '/login/dropbox/'
+                    })
+                });
+                let tokenResult;
+                try {
+                    tokenResult = await tokenResponse.json();
+                } catch (error) {
+                    throw new Error('Dropbox token exchange returned an invalid response. Please try again.');
+                }
+                if (!tokenResponse.ok || typeof tokenResult.id_token !== 'string') {
+                    throw new Error(tokenResult.error_description || tokenResult.error || 'Dropbox did not return an identity token.');
+                }
+
+                const identity = await verifyDropboxIdentityToken(tokenResult.id_token, expectedNonce);
+                localStorage.setItem('foxurl.signin.email', identity.email);
+                localStorage.setItem('foxurl.signin.subject', identity.sub);
+                localStorage.setItem('foxurl.signin.method', 'dropbox');
+                localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+
+                showDropboxAlert(`Welcome, ${identity.name || identity.email}! Redirecting...`, 'success');
+                window.setTimeout(() => { window.location.href = '/'; }, 1200);
+            } catch (error) {
+                showDropboxAlert(error.message || 'Dropbox sign-in could not be completed. Please try again.');
+            }
+        }
+
+        async function verifyDropboxIdentityToken(token, expectedNonce) {
+            if (!window.crypto || !window.crypto.subtle) {
+                throw new Error('This browser does not support secure Dropbox sign-in.');
+            }
+
+            const parts = token.split('.');
+            if (parts.length !== 3) {
+                throw new Error('Dropbox returned an invalid identity token.');
+            }
+
+            const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
+            const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
+            if (header.alg !== 'RS256' || typeof header.kid !== 'string') {
+                throw new Error('Dropbox returned an unsupported identity token.');
+            }
+
+            const jwksResponse = await fetch(DROPBOX_JWKS_ENDPOINT);
+            if (!jwksResponse.ok) {
+                throw new Error('FoxURL could not retrieve Dropbox signing keys.');
+            }
+            const jwks = await jwksResponse.json();
+            const signingKey = jwks.keys.find(key => key.kid === header.kid && key.kty === 'RSA');
+            if (!signingKey) {
+                throw new Error('FoxURL could not find Dropbox’s signing key.');
+            }
+
+            const cryptoKey = await window.crypto.subtle.importKey(
+                'jwk',
+                signingKey,
+                { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+                false,
+                ['verify']
+            );
+            const signedContent = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+            const signatureIsValid = await window.crypto.subtle.verify(
+                { name: 'RSASSA-PKCS1-v1_5' },
+                cryptoKey,
+                decodeBase64Url(parts[2]),
+                signedContent
+            );
+
+            const now = Math.floor(Date.now() / 1000);
+            const audienceMatches = claims.aud === DROPBOX_APP_KEY
+                || (Array.isArray(claims.aud) && claims.aud.includes(DROPBOX_APP_KEY));
+            if (!signatureIsValid
+                || claims.iss !== 'https://www.dropbox.com'
+                || !audienceMatches
+                || typeof claims.exp !== 'number'
+                || claims.exp <= now
+                || claims.nonce !== expectedNonce
+                || claims.email_verified !== true
+                || typeof claims.email !== 'string'
+                || !claims.email.includes('@')
+                || typeof claims.sub !== 'string') {
+                throw new Error('Dropbox identity could not be verified. Please try again.');
+            }
+            if (Array.isArray(claims.aud) && claims.aud.length > 1 && claims.azp !== DROPBOX_APP_KEY) {
+                throw new Error('Dropbox identity could not be verified. Please try again.');
+            }
+
+            const name = [claims.given_name, claims.family_name].filter(value => typeof value === 'string').join(' ');
+            return { email: claims.email.trim(), name, sub: claims.sub };
+        }
+
+        function decodeBase64Url(value) {
+            const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+            const paddedBase64 = base64 + '='.repeat((4 - base64.length % 4) % 4);
+            const binary = window.atob(paddedBase64);
+            return Uint8Array.from(binary, character => character.charCodeAt(0));
+        }
+
+        function showDropboxAlert(message, type = 'error') {
+            dropboxAlert.className = `alert alert-${type}`;
+            dropboxAlert.textContent = message;
+            dropboxAlert.hidden = false;
+        }
+    </script>
+</body>
+</html>

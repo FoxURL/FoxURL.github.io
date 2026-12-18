@@ -348,6 +348,13 @@
                 <span class="provider-label">Continue with GitLab</span>
                 <span class="provider-arrow" aria-hidden="true">›</span>
             </button>
+            <button id="dropbox-signin" class="provider-button" type="button">
+                <span class="provider-icon provider-icon-dropbox" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m7.1 2.4 4.9 3.1-4.9 3.1-4.9-3.1 4.9-3.1Zm9.8 0 4.9 3.1-4.9 3.1L12 5.5l4.9-3.1ZM2.2 11.7l4.9-3.1 4.9 3.1-4.9 3.1-4.9-3.1Zm14.7-3.1 4.9 3.1-4.9 3.1-4.9-3.1 4.9-3.1ZM7.1 16.4l4.9-3.1 4.9 3.1-4.9 3.1-4.9-3.1Z"/></svg>
+                </span>
+                <span class="provider-label">Continue with Dropbox</span>
+                <span class="provider-arrow" aria-hidden="true">›</span>
+            </button>
         </div>
 
         <p class="security-note">Your sign-in details are used only to access your FoxURL account.</p>
@@ -366,8 +373,15 @@
         const GITLAB_VERIFIER_KEY = 'foxurl.gitlab.oauth.verifier';
         const hubAlert = document.getElementById('hub-alert');
         const gitLabSignInButton = document.getElementById('gitlab-signin');
+        const DROPBOX_APP_KEY = '7vwvc01e23t84oz';
+        const DROPBOX_AUTHORIZATION_ENDPOINT = 'https://www.dropbox.com/oauth2/authorize';
+        const DROPBOX_STATE_KEY = 'foxurl.dropbox.oauth.state';
+        const DROPBOX_VERIFIER_KEY = 'foxurl.dropbox.oauth.verifier';
+        const DROPBOX_NONCE_KEY = 'foxurl.dropbox.oauth.nonce';
+        const dropboxSignInButton = document.getElementById('dropbox-signin');
 
         gitLabSignInButton.addEventListener('click', startGitLabSignIn);
+        dropboxSignInButton.addEventListener('click', startDropboxSignIn);
 
         const gitLabCallbackParams = new URLSearchParams(window.location.search);
         const gitLabCode = gitLabCallbackParams.get('code');
@@ -413,6 +427,48 @@
                 sessionStorage.removeItem(GITLAB_VERIFIER_KEY);
                 showHubAlert(error.message || 'Unable to start GitLab sign-in.');
                 gitLabSignInButton.disabled = false;
+            }
+        }
+
+        async function startDropboxSignIn() {
+            hideHubAlert();
+            if (dropboxSignInButton.disabled) return;
+            dropboxSignInButton.disabled = true;
+            try {
+                if (!window.FoxURLRateLimit.attempt('provider-sign-in')) return;
+                if (!window.crypto || !window.crypto.subtle) {
+                    throw new Error('This browser does not support secure Dropbox sign-in.');
+                }
+
+                const state = createRandomBase64Url(32);
+                const verifier = createRandomBase64Url(32);
+                const nonce = createRandomBase64Url(32);
+                sessionStorage.setItem(DROPBOX_STATE_KEY, state);
+                sessionStorage.setItem(DROPBOX_VERIFIER_KEY, verifier);
+                sessionStorage.setItem(DROPBOX_NONCE_KEY, nonce);
+
+                const challengeDigest = await window.crypto.subtle.digest(
+                    'SHA-256',
+                    new TextEncoder().encode(verifier)
+                );
+                const authorizationUrl = new URL(DROPBOX_AUTHORIZATION_ENDPOINT);
+                authorizationUrl.search = new URLSearchParams({
+                    client_id: DROPBOX_APP_KEY,
+                    redirect_uri: window.location.origin + '/login/dropbox/',
+                    response_type: 'code',
+                    scope: 'openid email profile',
+                    state,
+                    nonce,
+                    code_challenge: toBase64Url(challengeDigest),
+                    code_challenge_method: 'S256'
+                }).toString();
+                window.location.href = authorizationUrl.toString();
+            } catch (error) {
+                sessionStorage.removeItem(DROPBOX_STATE_KEY);
+                sessionStorage.removeItem(DROPBOX_VERIFIER_KEY);
+                sessionStorage.removeItem(DROPBOX_NONCE_KEY);
+                showHubAlert(error.message || 'Unable to start Dropbox sign-in.');
+                dropboxSignInButton.disabled = false;
             }
         }
 
