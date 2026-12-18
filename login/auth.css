@@ -242,6 +242,10 @@ body.recovery-page .auth-container {
     color: #d65f16;
 }
 
+.provider-icon-device {
+    color: #c2410c;
+}
+
 .provider-icon-passkey {
     color: #7654a5;
 }
@@ -378,21 +382,126 @@ body.recovery-page .auth-container {
     background: #fff5eb !important;
 }
 
-.provider-separator {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 15px 0;
+.qr-signin {
+    margin: 0 0 16px;
+    padding: 14px 12px;
+    border: 1px solid #efd4c1;
+    border-radius: 14px;
+    background: #fffaf5;
+}
+
+.qr-signin h2 {
+    margin: 0 0 6px;
+    color: #202124;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.qr-signin-description {
+    margin: 0 0 10px;
+    color: #5f6368;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.approval-email {
+    margin: -5px 0 14px;
+    overflow-wrap: anywhere;
+    color: #202124;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.qr-frame {
+    position: relative;
+    display: grid;
+    width: 196px;
+    height: 196px;
+    max-width: 100%;
+    margin: 0 auto 12px;
+    place-items: center;
+    border: 8px solid #fff;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 14px rgba(80, 48, 28, 0.12);
+}
+
+.qr-code {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+}
+
+.qr-code canvas,
+.qr-code img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.qr-logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    padding: 4px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+}
+
+.qr-status {
+    margin: 0;
+    color: #5f6368;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.qr-status[data-state="error"] {
+    color: #9f211b;
+}
+
+.qr-status[data-state="success"] {
+    color: #176b32;
+}
+
+.qr-expiry {
+    margin: 5px 0 0;
     color: #777d84;
     font-size: 12px;
 }
 
-.provider-separator::before,
-.provider-separator::after {
-    height: 1px;
-    flex: 1;
-    background: #f1d7c4;
-    content: "";
+.qr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.qr-action {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #efd4c1;
+    border-radius: 8px;
+    background: #fff;
+    color: #9a3e0b;
+    font: 600 12px/1.2 Arial, Helvetica, sans-serif;
+    cursor: pointer;
+}
+
+.qr-action:hover {
+    border-color: #f0a36f;
+    background: #fff5eb;
+}
+
+.qr-action:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
 .security-note {

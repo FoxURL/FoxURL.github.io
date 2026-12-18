@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Approve Sign-In - FoxURL</title>
+    <link rel="stylesheet" href="/login/auth.css">
+    <script src="/login/qr-auth.js" defer></script>
+    <script src="/login/qr-challenge.js" defer></script>
+</head>
+<body>
+    <main class="auth-container">
+        <a class="brand-mark" href="/" aria-label="FoxURL home">
+            <img src="/assets/logo/logo.png" alt="FoxURL">
+        </a>
+        <p class="eyebrow">Secure account access</p>
+        <h1>Approve sign-in</h1>
+        <p class="subtitle">Confirm this request only if you scanned a FoxURL sign-in QR code you just generated.</p>
+
+        <div id="challenge-alert" class="alert alert-error" role="status" aria-live="polite" hidden></div>
+        <section id="approval-panel" class="qr-signin" hidden>
+            <p class="qr-signin-description">FoxURL will use the account saved on this device:</p>
+            <p id="approval-email" class="approval-email"></p>
+            <p class="qr-signin-description">Only approve if you started this sign-in request.</p>
+            <button id="approve-signin" class="provider-button" type="button">Approve sign-in</button>
+        </section>
+        <p id="challenge-status" class="qr-status" role="status" aria-live="polite">Checking this sign-in request…</p>
+        <div class="back-link"><a href="/login/">Back to sign-in options</a></div>
+    </main>
+</body>
+</html>

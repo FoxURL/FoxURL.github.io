@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Sign In with Another Device - FoxURL</title>
+    <link rel="stylesheet" href="/login/auth.css">
+    <script src="/main.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous" defer></script>
+    <script src="/login/qr-auth.js" defer></script>
+    <script src="/login/qr-login.js" defer></script>
+</head>
+<body>
+    <main class="auth-container">
+        <a class="brand-mark" href="/" aria-label="FoxURL home">
+            <img src="/assets/logo/logo.png" alt="FoxURL">
+        </a>
+        <p class="eyebrow">Secure account access</p>
+        <h1>Continue with another device</h1>
+        <p class="subtitle">Scan this code with a device already signed in to FoxURL.</p>
+
+        <section class="qr-signin" aria-labelledby="qr-signin-title">
+            <h2 id="qr-signin-title">Scan to sign in</h2>
+            <div id="qr-frame" class="qr-frame" hidden>
+                <div id="qr-code" class="qr-code" aria-hidden="true"></div>
+                <img class="qr-logo" src="/assets/logo/circular.png" alt="">
+            </div>
+            <p id="qr-status" class="qr-status" role="status" aria-live="polite">Preparing a sign-in code...</p>
+            <p id="qr-expiry" class="qr-expiry" hidden></p>
+            <div class="qr-actions">
+                <button id="qr-copy-link" class="qr-action" type="button" hidden>Copy sign-in link</button>
+                <button id="qr-new-code" class="qr-action" type="button" hidden>Generate a new QR code</button>
+            </div>
+        </section>
+
+        <div class="back-link"><a href="/login/">Back to sign-in options</a></div>
+    </main>
+</body>
+</html>
