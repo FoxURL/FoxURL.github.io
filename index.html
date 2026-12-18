@@ -585,6 +585,8 @@
     <script>
         const accountLink = document.getElementById('account-link');
         let signedInEmail = '';
+        let signedInSubject = '';
+        let signedInLabel = '';
 
         const githubEmail = new URLSearchParams(window.location.search).get('github_email');
         if (githubEmail && githubEmail.includes('@')) {
@@ -596,14 +598,19 @@
 
         try {
             signedInEmail = localStorage.getItem('foxurl.signin.email') || '';
+            signedInSubject = localStorage.getItem('foxurl.signin.subject') || '';
+            signedInLabel = localStorage.getItem('foxurl.signin.label') || '';
         } catch (error) {
             signedInEmail = '';
+            signedInSubject = '';
+            signedInLabel = '';
         }
 
-        const isSignedIn = signedInEmail.includes('@');
+        const isSignedIn = signedInEmail.includes('@') || Boolean(signedInSubject);
+        const accountIdentity = signedInEmail || signedInLabel || signedInSubject;
         accountLink.textContent = isSignedIn ? 'Account' : 'Login';
         accountLink.href = isSignedIn ? '/cloud/' : '/login/';
-        accountLink.setAttribute('aria-label', isSignedIn ? `Open account for ${signedInEmail}` : 'Log in to FoxURL');
+        accountLink.setAttribute('aria-label', isSignedIn ? `Open account for ${accountIdentity}` : 'Log in to FoxURL');
     </script>
 </body>
 </html>

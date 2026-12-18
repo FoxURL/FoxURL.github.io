@@ -258,6 +258,10 @@ body.recovery-page .auth-container {
     color: #0061ff;
 }
 
+.provider-icon-bluesky {
+    color: #0085ff;
+}
+
 .provider-label {
     flex: 1;
 }

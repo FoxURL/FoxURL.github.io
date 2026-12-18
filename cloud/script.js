@@ -20,6 +20,8 @@ function switchTab(tabName, clickEvent) {
 // Sign out function to clear local profile data and redirect home
 function signOutUser() {
     localStorage.removeItem('foxurl.signin.email');
+    localStorage.removeItem('foxurl.signin.subject');
+    localStorage.removeItem('foxurl.signin.label');
     localStorage.removeItem('foxurl.signin.method');
     localStorage.removeItem('foxurl.signin.lastLogin');
     window.location.href = '/';
@@ -122,8 +124,13 @@ restoreNotifications();
 
 // Retrieve session details from local storage
 const email = localStorage.getItem('foxurl.signin.email') || '';
+const subject = localStorage.getItem('foxurl.signin.subject') || '';
+const label = localStorage.getItem('foxurl.signin.label') || '';
 const method = localStorage.getItem('foxurl.signin.method') || 'Not recorded';
-const methodLabel = { email: 'Email verification', google: 'Google', passkey: 'Passkey' }[method] || method;
+const methodLabel = { email: 'Email verification', google: 'Google', passkey: 'Passkey', bluesky: 'Bluesky' }[method] || method;
+const accountIdentity = email || subject;
+const accountLabel = email ? 'Email' : method === 'bluesky' ? 'Bluesky DID' : 'Account ID';
+const profileIdentity = email || label || subject;
 
 const communicationsEndpoint = 'https://script.google.com/macros/s/AKfycby9a10Rb0OM4Iqe0rPz9-MKjVV4iIfN0mOiPd-3JhnqMSP2LO6abGtcjsKjGPUBtJQf/exec';
 let communicationsLoaded = false;
@@ -194,7 +201,9 @@ async function loadCommunications(forceRefresh = false) {
     if (!list || !status || communicationsLoading || (communicationsLoaded && !forceRefresh)) return;
 
     if (!email) {
-        status.textContent = 'Sign in to your FoxURL account to view its emails.';
+        status.textContent = method === 'bluesky'
+            ? 'Bluesky sign-in does not provide an email address, so FoxURL email communications are unavailable for this account.'
+            : 'Sign in to your FoxURL account to view its emails.';
         return;
     }
 
@@ -254,21 +263,22 @@ const profileEmail = document.getElementById('profile-email');
 const avatar = document.getElementById('avatar');
 const lastLoginElement = document.getElementById('last-login');
 
-if (emailElement) emailElement.textContent = email || 'Not available';
-if (profileEmail) profileEmail.textContent = email || 'Signed-in account';
+if (emailElement) emailElement.textContent = accountIdentity || 'Not available';
+if (document.getElementById('account-identity-label')) document.getElementById('account-identity-label').textContent = accountLabel;
+if (profileEmail) profileEmail.textContent = profileIdentity || 'Signed-in account';
 if (document.getElementById('profile-method')) document.getElementById('profile-method').textContent = methodLabel;
 if (document.getElementById('account-method')) document.getElementById('account-method').textContent = methodLabel;
-if (email && avatar) avatar.textContent = email.charAt(0).toUpperCase();
+if (profileIdentity && avatar) avatar.textContent = profileIdentity.charAt(0).toUpperCase();
 
 function updateSecurityHealth() {
     const scoreElement = document.getElementById('security-score');
     const checklist = document.getElementById('security-checklist');
     if (!scoreElement || !checklist) return;
 
-    const score = Math.min(100, 70 + (email ? 15 : 0) + (method === 'passkey' ? 15 : 0));
+    const score = Math.min(100, 70 + (accountIdentity ? 15 : 0) + (method === 'passkey' ? 15 : 0));
     scoreElement.textContent = `${score}/100`;
     checklist.innerHTML = `
-        <div class="security-check"><span>Account identity</span><b class="security-good">${email ? 'Verified' : 'Needs sign-in'}</b></div>
+        <div class="security-check"><span>Account identity</span><b class="security-good">${accountIdentity ? 'Verified' : 'Needs sign-in'}</b></div>
         <div class="security-check"><span>Secure connection</span><b class="security-good">TLS protected</b></div>
         <div class="security-check"><span>Sign-in method</span><b>${methodLabel}</b></div>`;
 }
@@ -283,9 +293,9 @@ if (lastLoginElement) {
 const copyEmailButton = document.getElementById('copy-email-btn');
 if (copyEmailButton) {
     copyEmailButton.addEventListener('click', async () => {
-        if (!email) return;
+        if (!accountIdentity) return;
         try {
-            await navigator.clipboard.writeText(email);
+            await navigator.clipboard.writeText(accountIdentity);
             copyEmailButton.textContent = 'Copied';
             setTimeout(() => { copyEmailButton.textContent = 'Copy'; }, 1500);
         } catch (err) {
