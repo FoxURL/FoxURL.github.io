@@ -462,6 +462,7 @@
         <a class="back-link" href="/login/">← Back to sign-in options</a>
     </div>
 
+    <script src="/login/account-history.js"></script>
     <script src="/login/rate-limit.js"></script>
     <script>
         // Latest Google Apps Script Web App Deployment URL
@@ -623,6 +624,10 @@
                     saveVerifiedEmail(userEmail);
                     localStorage.setItem('foxurl.signin.method', 'email');
                     localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+                    window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                        email: userEmail,
+                        method: 'email'
+                    });
                     alertBox.className = 'alert alert-success';
                     alertBox.textContent = 'Sign-in successful! Redirecting...';
                     alertBox.style.display = 'block';
@@ -646,7 +651,7 @@
                 }
             } catch (err) {
                 alertBox.className = 'alert alert-error';
-                alertBox.textContent = 'Incorrect code. Please try again.';
+                alertBox.textContent = err.message || 'Sign-in could not be completed. Please try again.';
                 alertBox.style.display = 'block';
                 verifyBtn.disabled = false;
                 verifyBtn.textContent = 'Verify and sign in';

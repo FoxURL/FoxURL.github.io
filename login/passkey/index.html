@@ -196,6 +196,7 @@
         </div>
     </div>
 
+    <script src="/login/account-history.js"></script>
     <script src="/login/rate-limit.js"></script>
     <script>
         // Dedicated Passkey Apps Script Endpoint
@@ -268,6 +269,12 @@
                     saveVerifiedEmail(result.email || (result.user && result.user.email) || result.username);
                     localStorage.setItem('foxurl.signin.method', 'passkey');
                     localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+                    window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                        email: result.email || (result.user && result.user.email),
+                        subject: result.user && (result.user.id || result.user.subject) || result.username,
+                        displayName: result.username,
+                        method: 'passkey'
+                    });
                     showcaseAlert(`Welcome back, ${result.username || 'User'}! Redirecting...`, "success");
                     setTimeout(() => window.location.href = '/', 1200);
                 } else {

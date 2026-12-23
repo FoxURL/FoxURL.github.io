@@ -316,6 +316,13 @@
 
         <div id="hub-alert" class="alert alert-error" role="status" aria-live="polite"></div>
 
+        <section id="saved-accounts" class="saved-accounts" aria-labelledby="saved-accounts-title" hidden>
+            <div id="saved-account-list" class="saved-account-list"></div>
+            <div class="saved-accounts-heading">
+                <span id="saved-accounts-title">Or login another way</span>
+            </div>
+        </section>
+
         <div class="provider-list">
             <a href="/login/device/" class="provider-button">
                 <span class="provider-icon provider-icon-device" aria-hidden="true">
@@ -370,6 +377,7 @@
         </div>
     </main>
 
+    <script src="/login/account-history.js"></script>
     <script src="/login/rate-limit.js"></script>
     <script>
         const GITLAB_CLIENT_ID = 'ea4bf4cdde465ea822b559de41f7681529229241df142070aef4e5cc128504fc';
@@ -558,6 +566,11 @@
                 localStorage.setItem('foxurl.signin.method', 'gitlab');
                 localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
                 const displayName = profile.name || profile.preferred_username || email;
+                window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                    email,
+                    displayName,
+                    method: 'gitlab'
+                });
                 showHubAlert(`Welcome, ${displayName}! Redirecting...`, 'success');
                 setTimeout(() => { window.location.href = '/'; }, 1200);
             } catch (error) {
@@ -605,11 +618,23 @@
                 return;
             }
 
-            const payload = parseJwt(response.credential);
-            saveVerifiedEmail(payload.email);
-            localStorage.setItem('foxurl.signin.method', 'google');
-            localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
-            const googleName = payload.name;
+            let payload;
+            let googleName;
+            try {
+                payload = parseJwt(response.credential);
+                saveVerifiedEmail(payload.email);
+                localStorage.setItem('foxurl.signin.method', 'google');
+                localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+                googleName = payload.name;
+                window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                    email: payload.email,
+                    displayName: googleName,
+                    method: 'google'
+                });
+            } catch (error) {
+                showHubAlert(error.message || 'Google sign-in could not be completed. Please try again.');
+                return;
+            }
 
             alertBox.className = 'alert alert-success';
             alertBox.textContent = `Welcome, ${googleName}! Redirecting...`;
@@ -675,6 +700,14 @@
             window.clearTimeout(googleButtonResizeTimer);
             googleButtonResizeTimer = window.setTimeout(renderGoogleButton, 120);
         });
+        if (new URLSearchParams(window.location.search).get('reauth') === 'gitlab') {
+            startGitLabSignIn();
+        }
+        try {
+            window.FoxURLAccountHistory.renderAccounts();
+        } catch (error) {
+            showHubAlert(error.message || 'Saved accounts could not be loaded.');
+        }
         renderGoogleButton();
     </script>
 </body>

@@ -582,6 +582,7 @@
         </p>
     </footer>
 
+    <script src="/login/account-history.js"></script>
     <script>
         const accountLink = document.getElementById('account-link');
         let signedInEmail = '';
@@ -593,6 +594,10 @@
             localStorage.setItem('foxurl.signin.email', githubEmail);
             localStorage.setItem('foxurl.signin.method', 'github');
             localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+            window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                email: githubEmail,
+                method: 'github'
+            });
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 

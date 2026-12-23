@@ -39,6 +39,7 @@
         <div class="back-link"><a href="/login/">Back to sign in options</a></div>
     </main>
 
+    <script src="/login/account-history.js"></script>
     <script src="/login/rate-limit.js"></script>
     <script type="module">
         import { BrowserOAuthClient } from '@atproto/oauth-client-browser';
@@ -110,12 +111,21 @@
             const label = pendingHandle
                 || localStorage.getItem('foxurl.signin.label')
                 || session.sub;
-            localStorage.removeItem('foxurl.signin.email');
-            localStorage.setItem('foxurl.signin.subject', session.sub);
-            localStorage.setItem('foxurl.signin.label', label);
-            localStorage.setItem('foxurl.signin.method', 'bluesky');
-            if (pendingHandle) {
+            try {
+                localStorage.removeItem('foxurl.signin.email');
+                localStorage.setItem('foxurl.signin.subject', session.sub);
+                localStorage.setItem('foxurl.signin.label', label);
+                localStorage.setItem('foxurl.signin.method', 'bluesky');
                 localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+                window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                    subject: session.sub,
+                    label,
+                    displayName: label,
+                    method: 'bluesky'
+                });
+            } catch (error) {
+                showBlueskyError(error.message || 'FoxURL could not save this account. Enable browser storage and try again.');
+                return;
             }
 
             loginForm.hidden = true;

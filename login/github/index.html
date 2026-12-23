@@ -128,6 +128,7 @@
 		<div class="back-link"><a href="/login/">Back to sign in options</a></div>
 	</main>
 
+	<script src="/login/account-history.js"></script>
 	<script src="/login/rate-limit.js"></script>
 	<script>
 		// Set these after deploying github-oauth.gs as a Google Apps Script web app.
@@ -141,11 +142,20 @@
 		const error = params.get('error');
 
 		if (email) {
-			localStorage.setItem('foxurl.signin.email', email);
-			localStorage.setItem('foxurl.signin.method', 'github');
-			localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
-			statusText.textContent = `Welcome, ${name || email}! Redirecting...`;
-			setTimeout(() => { window.location.href = '/'; }, 1000);
+			try {
+				localStorage.setItem('foxurl.signin.email', email);
+				localStorage.setItem('foxurl.signin.method', 'github');
+				localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+				window.FoxURLAccountHistory.recordAuthenticatedAccount({
+					email,
+					displayName: name,
+					method: 'github'
+				});
+				statusText.textContent = `Welcome, ${name || email}! Redirecting...`;
+				setTimeout(() => { window.location.href = '/'; }, 1000);
+			} catch (error) {
+				statusText.textContent = error.message || 'Sign-in could not be completed. Enable browser storage and try again.';
+			}
 		} else if (error) {
 			statusText.textContent = 'GitHub sign-in was cancelled or could not be completed.';
 		}

@@ -85,6 +85,10 @@
                     localStorage.setItem('foxurl.signin.email', result.email.trim());
                     localStorage.setItem('foxurl.signin.method', 'qr');
                     localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+                    window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                        email: result.email.trim(),
+                        method: 'qr'
+                    });
                 } catch (error) {
                     showStatus('Sign-in was approved, but FoxURL could not save it. Enable browser storage and try again.', 'error');
                     schedulePoll(5000);

@@ -22,6 +22,7 @@
         <div class="back-link"><a href="/login/">Back to sign in options</a></div>
     </main>
 
+    <script src="/login/account-history.js"></script>
     <script src="/login/rate-limit.js"></script>
     <script>
         const DROPBOX_APP_KEY = '7vwvc01e23t84oz';
@@ -94,6 +95,12 @@
                 localStorage.setItem('foxurl.signin.subject', identity.sub);
                 localStorage.setItem('foxurl.signin.method', 'dropbox');
                 localStorage.setItem('foxurl.signin.lastLogin', new Date().toISOString());
+                window.FoxURLAccountHistory.recordAuthenticatedAccount({
+                    email: identity.email,
+                    subject: identity.sub,
+                    displayName: identity.name,
+                    method: 'dropbox'
+                });
 
                 showDropboxAlert(`Welcome, ${identity.name || identity.email}! Redirecting...`, 'success');
                 window.setTimeout(() => { window.location.href = '/'; }, 1200);
