@@ -856,12 +856,20 @@ async function checkEmailBreaches(userEmail) {
     const container = document.getElementById('breach-container');
     
     if (!userEmail) {
-        if (container) container.innerHTML = '<div class="empty">No active email found in session. Sign in or type an email above to run a breach audit.</div>';
+        if (container) {
+            const message = document.createElement('div');
+            message.className = 'empty';
+            message.textContent = 'Enter an email address to run a breach check.';
+            container.replaceChildren(message);
+        }
         return;
     }
     
     if (container) {
-        container.innerHTML = `<div class="empty" id="breach-loading">Checking threat intelligence feeds for <strong>${userEmail}</strong>...</div>`;
+        const loading = document.createElement('div');
+        loading.className = 'empty';
+        loading.textContent = `Checking XposedOrNot for ${userEmail}...`;
+        container.replaceChildren(loading);
     }
 
     try {
@@ -875,11 +883,20 @@ async function checkEmailBreaches(userEmail) {
         
         if (container) {
             const breachesList = data && data.ExposedBreaches && data.ExposedBreaches.breaches_details;
-            
-            if (breachesList && breachesList.length > 0) {
-                container.innerHTML = '';
-                
+            const uniqueBreachMap = new Map();
+            if (Array.isArray(breachesList)) {
                 breachesList.forEach(breach => {
+                    const name = String(breach.breach || 'Unknown Platform').trim();
+                    const key = name.toLowerCase();
+                    if (!uniqueBreachMap.has(key)) uniqueBreachMap.set(key, breach);
+                });
+            }
+            const uniqueBreaches = [...uniqueBreachMap.values()];
+            
+            if (uniqueBreaches.length > 0) {
+                container.replaceChildren();
+                
+                uniqueBreaches.forEach(breach => {
                     let riskClass = 'risk-medium';
                     let riskText = 'Moderate Risk';
                     if (breach.password_risk && breach.password_risk.toLowerCase().includes('easytocrack')) {
@@ -889,39 +906,82 @@ async function checkEmailBreaches(userEmail) {
 
                     const breachCard = document.createElement('div');
                     breachCard.className = 'breach-card';
-                    breachCard.innerHTML = `
-                        <div class="breach-header">
-                            <span class="breach-title">${breach.breach || 'Unknown Platform'}</span>
-                            <span class="risk-badge ${riskClass}">${riskText}</span>
-                        </div>
-                        <div class="breach-details">
-                            <span><strong>Year of Incident:</strong> ${breach.xposed_date || 'Recent / Unspecified'}</span>
-                            <span><strong>Industry:</strong> ${breach.industry || 'General'}</span>
-                            <span><strong>Leaked Data Types:</strong> <span style="color: var(--light);">${breach.xposed_data || 'Account credentials / metadata'}</span></span>
-                            <span><strong>Details:</strong> ${breach.details || 'No additional description provided.'}</span>
-                            ${breach.references ? `<span><strong>Reference Link:</strong> <a href="${breach.references}" target="_blank" rel="noopener noreferrer" style="color: var(--light); text-decoration: underline;">Official source / Advisory</a></span>` : ''}
-                        </div>
-                        <div class="remediation-box">
-                            <strong>Recommended Action:</strong>
-                            If you used a matching password on ${breach.breach}, change it immediately across other services and secure your account with Passkeys.
-                        </div>
-                    `;
+                    const header = document.createElement('div');
+                    header.className = 'breach-header';
+                    const title = document.createElement('span');
+                    title.className = 'breach-title';
+                    title.textContent = breach.breach || 'Unknown Platform';
+                    const riskBadge = document.createElement('span');
+                    riskBadge.className = `risk-badge ${riskClass}`;
+                    riskBadge.textContent = riskText;
+                    header.append(title, riskBadge);
+                    breachCard.appendChild(header);
+
+                    const details = document.createElement('div');
+                    details.className = 'breach-details';
+                    [
+                        ['Year of Incident', breach.xposed_date || 'Recent / Unspecified'],
+                        ['Industry', breach.industry || 'General'],
+                        ['Leaked Data Types', breach.xposed_data || 'Account credentials / metadata'],
+                        ['Details', breach.details || 'No additional description provided.']
+                    ].forEach(([label, value]) => {
+                        const detail = document.createElement('span');
+                        const detailLabel = document.createElement('strong');
+                        detailLabel.textContent = `${label}: `;
+                        detail.append(detailLabel, document.createTextNode(String(value)));
+                        details.appendChild(detail);
+                    });
+
+                    if (typeof breach.references === 'string' && /^https:\/\//i.test(breach.references)) {
+                        const reference = document.createElement('span');
+                        const referenceLabel = document.createElement('strong');
+                        referenceLabel.textContent = 'Reference Link: ';
+                        const referenceLink = document.createElement('a');
+                        referenceLink.href = breach.references;
+                        referenceLink.target = '_blank';
+                        referenceLink.rel = 'noopener noreferrer';
+                        referenceLink.textContent = 'Official source / Advisory';
+                        reference.append(referenceLabel, referenceLink);
+                        details.appendChild(reference);
+                    }
+                    breachCard.appendChild(details);
+
+                    const remediation = document.createElement('div');
+                    remediation.className = 'remediation-box';
+                    const remediationLabel = document.createElement('strong');
+                    remediationLabel.textContent = 'Recommended Action:';
+                    remediation.append(
+                        remediationLabel,
+                        document.createTextNode(` If you used a matching password on ${breach.breach || 'this service'}, change it immediately across other services and secure your account with passkeys.`)
+                    );
+                    breachCard.appendChild(remediation);
                     container.appendChild(breachCard);
                 });
             } else {
-                container.innerHTML = `<div class="status" style="padding: 10px 0;">Great news! No known public data breaches found matching <strong>${userEmail}</strong>.</div>`;
+                const status = document.createElement('div');
+                status.className = 'status';
+                status.style.padding = '10px 0';
+                status.textContent = `No known public data breaches found matching ${userEmail}.`;
+                container.replaceChildren(status);
             }
         }
     } catch (err) {
-        if (container) container.innerHTML = '<div class="empty">Unable to complete breach scan at this moment. Please try again later.</div>';
+        if (container) {
+            const message = document.createElement('div');
+            message.className = 'empty';
+            message.textContent = 'Unable to complete breach scan at this moment. Please try again later.';
+            container.replaceChildren(message);
+        }
     }
 }
 
 const searchBtn = document.getElementById('search-email-btn');
 const searchForm = document.getElementById('mydata-search-form');
+const customSearchInput = document.getElementById('custom-search-input');
+if (customSearchInput) customSearchInput.value = email;
+
 function searchCustomEmail() {
-    const customInputEl = document.getElementById('custom-search-input');
-    const customInput = customInputEl ? customInputEl.value.trim() : '';
+    const customInput = customSearchInput ? customSearchInput.value.trim() : '';
     if (!customInput) return;
     checkEmailBreaches(customInput);
 }
@@ -933,6 +993,3 @@ if (searchForm) {
 } else if (searchBtn) {
     searchBtn.addEventListener('click', searchCustomEmail);
 }
-
-// Initial check runs automatically using the logged-in session email (if available)
-checkEmailBreaches(email);

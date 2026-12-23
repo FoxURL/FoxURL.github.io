@@ -29,14 +29,14 @@
                 </div>
             </section>
             <section class="panel full-width app-page-panel">
-                <p class="session-note">Check the email connected to your FoxURL account, or search another address. Searches use the public XposedOrNot breach-check service.</p>
+                <p class="session-note">Your signed-in email is filled in for convenience, but no search runs automatically. If you select Check email, the address will be sent to XposedOrNot (api.xposedornot.com), a third-party breach-check provider.</p>
                 <form class="search-box-group" id="mydata-search-form">
                     <label class="sr-only" for="custom-search-input">Email address to check</label>
                     <input type="email" id="custom-search-input" class="search-input" placeholder="Enter an email address" autocomplete="email" required>
                     <button type="submit" class="search-btn" id="search-email-btn">Check email</button>
                 </form>
                 <div id="breach-container" aria-live="polite">
-                    <div class="empty" id="breach-loading">Checking the email on your account...</div>
+                    <div class="empty">Enter an email address and select Check email to run a search.</div>
                 </div>
             </section>
         </main>
