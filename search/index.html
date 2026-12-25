@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Search the web with FoxURL. A simple, focused search experience with no FoxURL ads.">
+    <meta name="theme-color" content="#fffaf5">
+    <link rel="icon" type="image/png" href="/assets/logo/circular.png">
+    <link rel="search" type="application/opensearchdescription+xml" title="FoxURL Search" href="/search/opensearch.xml">
+    <title>FoxURL Search</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, "Segoe UI", sans-serif;
+            color: #24201d;
+            background: #fffaf5;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            --orange: #f36b21;
+            --ink-soft: #716a65;
+            --line: #e9e2dc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 50% 38%, rgba(255, 219, 188, 0.36), transparent 47%),
+                #fffaf5;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 22px clamp(20px, 5vw, 64px);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #29231f;
+            font-size: 1.08rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand img {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+        }
+
+        .topbar nav {
+            display: flex;
+            gap: 22px;
+            color: #5b534d;
+            font-size: 0.92rem;
+        }
+
+        .topbar nav a,
+        .footer a {
+            text-decoration: none;
+        }
+
+        .topbar nav a:hover,
+        .footer a:hover {
+            color: var(--orange);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        main {
+            display: grid;
+            min-height: calc(100vh - 158px);
+            align-content: center;
+            justify-items: center;
+            padding: 42px 20px 100px;
+        }
+
+        .search-content {
+            width: min(100%, 720px);
+            text-align: center;
+        }
+
+        .wordmark {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0 0 12px;
+            color: #2c2521;
+            font-size: clamp(2.6rem, 8vw, 4.8rem);
+            font-weight: 750;
+            letter-spacing: -0.075em;
+            line-height: 1;
+        }
+
+        .wordmark span {
+            color: var(--orange);
+        }
+
+        .tagline {
+            margin: 0 0 32px;
+            color: var(--ink-soft);
+            font-size: 1rem;
+        }
+
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 62px;
+            padding: 7px 8px 7px 20px;
+            border: 1px solid #e8dfd7;
+            border-radius: 999px;
+            background: #fff;
+            box-shadow: 0 8px 28px rgba(76, 48, 27, 0.08);
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .search-form:focus-within {
+            border-color: rgba(243, 107, 33, 0.65);
+            box-shadow: 0 0 0 4px rgba(243, 107, 33, 0.11), 0 10px 30px rgba(76, 48, 27, 0.09);
+        }
+
+        .search-icon {
+            width: 21px;
+            height: 21px;
+            flex: 0 0 auto;
+            color: #8b8179;
+        }
+
+        .search-form input {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: #29231f;
+            font: inherit;
+            font-size: 1rem;
+        }
+
+        .search-form input::placeholder {
+            color: #99918b;
+        }
+
+        .clear-button {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #716a65;
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+
+        .clear-button[hidden] {
+            display: none;
+        }
+
+        .clear-button:hover {
+            background: #f5f0eb;
+        }
+
+        .submit-button {
+            display: inline-flex;
+            min-height: 46px;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            padding: 0 21px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--orange);
+            color: white;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 750;
+            transition: background-color 160ms ease, transform 160ms ease;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-1px);
+            background: #d95713;
+        }
+
+        .search-types {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 22px 0 0;
+        }
+
+        .type-button {
+            padding: 8px 15px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: transparent;
+            color: #625a54;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.9rem;
+        }
+
+        .type-button:hover {
+            background: #fff;
+        }
+
+        .type-button[aria-pressed="true"] {
+            border-color: #f2d8c5;
+            background: #fff;
+            color: #a64412;
+            font-weight: 700;
+        }
+
+        .search-note {
+            margin: 24px 0 0;
+            color: var(--ink-soft);
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+
+        .search-note a {
+            color: #a64412;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 3px;
+        }
+
+        .footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 24px;
+            padding: 18px clamp(20px, 5vw, 64px);
+            border-top: 1px solid var(--line);
+            color: var(--ink-soft);
+            font-size: 0.82rem;
+        }
+
+        .footer nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                padding-top: 16px;
+                padding-bottom: 16px;
+            }
+
+            .topbar nav {
+                gap: 14px;
+                font-size: 0.84rem;
+            }
+
+            main {
+                min-height: calc(100vh - 145px);
+                padding-bottom: 72px;
+            }
+
+            .search-form {
+                gap: 8px;
+                padding-left: 14px;
+            }
+
+            .submit-button {
+                padding: 0 15px;
+            }
+
+            .footer {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="FoxURL home">
+            <img src="/assets/logo/circular.png" alt="">
+            <span>FoxURL</span>
+        </a>
+        <nav aria-label="FoxURL">
+            <a href="/cloud/products/">Products</a>
+            <a href="/">Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="search-content" aria-labelledby="page-title">
+            <h1 class="wordmark" id="page-title">Fox<span>URL</span></h1>
+            <p class="tagline">A clearer way to find what you’re looking for.</p>
+
+            <form class="search-form" id="search-form" action="https://duckduckgo.com/" method="get">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"></circle>
+                    <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+                <input id="search-query" type="search" name="q" placeholder="Search the web" aria-label="Search the web" autocomplete="off" required>
+                <input id="search-type" type="hidden" name="ia" value="web">
+                <button class="clear-button" id="clear-button" type="button" aria-label="Clear search" hidden>&times;</button>
+                <button class="submit-button" type="submit">Search</button>
+            </form>
+
+            <nav class="search-types" aria-label="Search category">
+                <button class="type-button" type="button" data-type="web" aria-pressed="true">Web</button>
+                <button class="type-button" type="button" data-type="images" aria-pressed="false">Images</button>
+                <button class="type-button" type="button" data-type="videos" aria-pressed="false">Videos</button>
+                <button class="type-button" type="button" data-type="news" aria-pressed="false">News</button>
+                <button class="type-button" type="button" data-type="maps" aria-pressed="false">Maps</button>
+            </nav>
+
+            <p class="search-note">
+                No ads are placed by FoxURL. Web results are provided by
+                <a href="https://duckduckgo.com/" rel="noreferrer">DuckDuckGo</a> and follow its policies.
+            </p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>Search, without the clutter.</span>
+        <nav aria-label="Footer">
+            <a href="/policy/">Privacy</a>
+            <a href="/terms/">Terms</a>
+            <a href="/">FoxURL home</a>
+        </nav>
+    </footer>
+
+    <script>
+        const form = document.getElementById('search-form');
+        const queryInput = document.getElementById('search-query');
+        const typeInput = document.getElementById('search-type');
+        const clearButton = document.getElementById('clear-button');
+        const typeButtons = document.querySelectorAll('.type-button');
+
+        function syncClearButton() {
+            clearButton.hidden = !queryInput.value;
+        }
+
+        function selectSearchType(type) {
+            typeInput.value = type;
+            typeButtons.forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.type === type));
+            });
+        }
+
+        queryInput.addEventListener('input', syncClearButton);
+        clearButton.addEventListener('click', () => {
+            queryInput.value = '';
+            syncClearButton();
+            queryInput.focus();
+        });
+
+        typeButtons.forEach((button) => {
+            button.addEventListener('click', () => selectSearchType(button.dataset.type));
+        });
+
+        form.addEventListener('submit', (event) => {
+            const query = queryInput.value.trim();
+            if (!query) {
+                event.preventDefault();
+                queryInput.value = '';
+                queryInput.focus();
+                return;
+            }
+            queryInput.value = query;
+        });
+
+        const initialQuery = new URLSearchParams(window.location.search).get('q');
+        if (initialQuery && initialQuery.trim()) {
+            queryInput.value = initialQuery.trim();
+            syncClearButton();
+            const initialType = new URLSearchParams(window.location.search).get('ia');
+            if (['web', 'images', 'videos', 'news', 'maps'].includes(initialType)) {
+                selectSearchType(initialType);
+            }
+            form.requestSubmit();
+        } else {
+            queryInput.focus({ preventScroll: true });
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+                !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                event.preventDefault();
+                queryInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
